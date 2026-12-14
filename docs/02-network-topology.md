@@ -2,7 +2,7 @@
 
 ## Current Topology
 
-Status reported by the operator on 1 November 2026:
+Status updated on 14 December 2026 from operator confirmations and captures:
 
 - All three Fujitsu nodes are members of the Proxmox cluster.
 - The Raspberry Pi connects to eduroam over Wi-Fi.
@@ -16,11 +16,14 @@ Status reported by the operator on 1 November 2026:
 | pve3 | Ethernet to the lab switch | Proxmox node |
 | Raspberry Pi | Ethernet to the lab switch; Wi-Fi to eduroam | Internet gateway and Tailscale remote access |
 | HP Pavilion laptop | Lab network when connected, or remote access | Administration |
+| Linksys WRT54GL | Numbered LAN port to the lab switch in the prescribed setup; WAN unused | Wired management at 192.168.100.2; custom OpenWrt 19.07.10 |
 
 The Internet path is: Proxmox nodes → lab switch → Raspberry Pi →
 eduroam → Internet. The remote access entry point is Tailscale on the Pi.
-Whether access onward to the nodes uses subnet routing, SSH forwarding,
-or another method still needs to be captured from the working configuration.
+Ubuntu subnet routing through Tailscale was confirmed working on 20 November
+2026 after route acceptance was enabled. The Pi's exact current advertised
+routes, route approval state and NAT/firewall rules still need fresh captures.
+The Linksys extends the wired lab; it does not replace the Pi as gateway.
 
 See [Raspberry Pi gateway and Tailscale](04-raspberry-pi-gateway-and-tailscale.md)
 for the completed milestone and remaining configuration evidence.
@@ -43,8 +46,33 @@ not a fresh capture of the current configuration.
 
 Later setup work introduced USB Ethernet adapters and DNS changes.
 Capture the current configuration on each node before treating the
-historical interface or DNS values as current. The address of pve3 and
-the Pi's current LAN address are not yet recorded in this document.
+historical interface or DNS values as current. pve3's current address still
+needs a fresh capture.
+
+### Later address and interface captures
+
+| Device/interface | Recorded value | Evidence and scope |
+|---|---|---|
+| Pi eth0 | 192.168.100.1/24, UP | Terminal capture during Linksys preparation |
+| Pi wlan0 | 10.56.96.69/21, UP | Same capture; dynamic upstream address, not a fixed configuration |
+| Pi tailscale0 | 100.94.24.31/32 | Same capture; also recorded in November |
+| pve3 USB Ethernet | enx00e04c683947 | November troubleshooting; physical member of vmbr0 |
+| Linksys LAN | 192.168.100.2/24 | Operator confirmed SSH access after the lab configuration procedure on 14 December |
+| Linksys gateway/DNS | 192.168.100.1 / 1.1.1.1 | Configuration recipe values; post-change read-back and Internet/DNS tests pending |
+
+The Linksys LAN DHCP server was set to be ignored in the prescribed recipe;
+its final read-back remains to be captured. The Pi's UDP listener capture did
+not show DNS port 53 or DHCP server port 67. Do not infer a working lab DHCP
+service from the Pi's gateway role. Existing nodes use their configured addresses.
+
+During Linksys recovery only, the laptop used 192.168.1.2/24 on an isolated
+Ethernet link, and the bootloader/new firmware used 192.168.1.1. Those are
+recovery addresses, not the lab's current subnet. Restore the normal laptop
+connection profile after recovery; temporary addresses are not lab inventory.
+
+See the [Linksys guide](05-linksys-openwrt-imagebuilder.md) for the actual
+configuration commands and [node troubleshooting](06-node-troubleshooting.md)
+for the USB bridge recovery.
 
 ## Bridge Configuration at the Initial Milestone
 
@@ -80,3 +108,4 @@ failures are not the current reported status.
 - Record node-to-gateway, Internet, and DNS checks on each node.
 - Record remote access tests from outside the lab network.
 - Verify the configuration survives a Pi reboot.
+- Read back Linksys LAN/DHCP settings, test gateway/DNS access, and verify reboot persistence.

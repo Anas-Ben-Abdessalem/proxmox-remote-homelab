@@ -1,11 +1,18 @@
 # Proxmox Cluster Creation and Quorum Verification
 
-## Current Status — 1 November 2026
+## Current Status — reviewed 14 December 2026
 
 The operator confirms that `pve3` has joined the cluster.
 The current cluster consists of `pve1`, `pve2`, and `pve3`.
 The Raspberry Pi now supplies Internet access through eduroam and
 remote access through Tailscale.
+
+Three-node membership was already confirmed by 1 November. Later pve3 network
+troubleshooting restored USB adapter membership in vmbr0 on 21 November;
+see [node troubleshooting](06-node-troubleshooting.md). A new all-node quorum
+capture and a reboot-persistence check remain pending. No new cluster software
+versions, shared storage, replication or high availability are inferred from
+that connectivity repair.
 
 The original two-node creation procedure and output below are retained
 as a historical record from 17 October 2026. They do not describe the
@@ -22,6 +29,10 @@ Run on each node and retain the results:
 pvecm status
 pvecm nodes
 ```
+
+`pvecm status` reports votes, quorum and cluster state. `pvecm nodes` lists
+membership and identifies the local node. These are inspection commands;
+their current three-node output has not been captured in this update.
 
 A Pi quorum witness was an earlier proposal for the two-node stage.
 It is no longer a planned requirement for the standard three-node
@@ -44,19 +55,12 @@ Verification date: **17 October 2026**.
 ## Lab Configuration
 
 | Setting | pve1 | pve2 |
-
 |---|---|---|
-
 | Proxmox VE manager version | `9.2.2` | `9.2.2` |
-
 | Running kernel | `7.0.2-6-pve` | `7.0.2-6-pve` |
-
 | Management address | `192.168.100.11/24` | `192.168.100.12/24` |
-
 | Management bridge | `vmbr0` | `vmbr0` |
-
 | Physical bridge port | `nic0` | `nic0` |
-
 | Cluster link address | `192.168.100.11` | `192.168.100.12` |
 
 Both nodes connect to the Ethernet switch. The existing wired
@@ -99,7 +103,7 @@ A two-hour difference was noticed when comparing UTC with German
 
 local time.
 
-The command `date -u` displays UTC. On 17 October 2026,
+The command `date -u` prints the current time in UTC (`-u`) without changing the clock. On 17 October 2026,
 
 `Europe/Berlin` uses UTC+2.
 
@@ -159,54 +163,36 @@ certificate authority. Refresh the browser and log in again
 
 if the session disconnects.
 
-## Runtime Verification
+## Historical Runtime Verification — 17 October 2026
 
 Run on both nodes through **Node → Shell**:
 
 ```bash
-
 pvecm status
-
 ```
 
 The outputs from both nodes confirm:
 
 | Field | pve1 | pve2 |
-
 |---|---|---|
-
 | Cluster name | `homelab` | `homelab` |
-
 | Config Version | `2` | `2` |
-
 | Transport | `knet` | `knet` |
-
 | Secure auth | `on` | `on` |
-
 | Nodes | `2` | `2` |
-
 | Node ID | `0x00000001` | `0x00000002` |
-
 | Quorate | `Yes` | `Yes` |
-
 | Expected votes | `2` | `2` |
-
 | Highest expected | `2` | `2` |
-
 | Total votes | `2` | `2` |
-
 | Quorum | `2` | `2` |
-
 | Flags | `Quorate` | `Quorate` |
 
 Both nodes report the same membership:
 
 | Node ID | Votes | Address |
-
 |---|---|---|
-
 | `0x00000001` | `1` | `192.168.100.11` |
-
 | `0x00000002` | `1` | `192.168.100.12` |
 
 The `(local)` marker identifies the node where the command
@@ -219,9 +205,9 @@ Quorum determines whether enough votes are available to make
 
 cluster configuration changes safely.
 
-Each node contributes one vote. The cluster currently has
+Each node contributes one vote. At this historical two-node milestone, the cluster had
 
-two votes available and requires two.
+two votes available and required two.
 
 If either node becomes unavailable, the remaining node loses
 
@@ -235,13 +221,13 @@ running guests. High availability introduces additional
 
 behavior and is not configured by this milestone.
 
-A Raspberry Pi quorum witness is planned for the two-node
+A Raspberry Pi quorum witness was proposed for the two-node
 
 setup. It would provide an external vote without becoming
 
 a Proxmox virtualization host.
 
-## Result
+## Historical Result
 
 - The `homelab` cluster contains both operational Fujitsu nodes.
 

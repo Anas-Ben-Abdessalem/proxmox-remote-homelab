@@ -2,8 +2,11 @@
 
 ## Purpose
 
-Proxmox VE is installed on two Fujitsu Futro S930 thin clients
-to provide the virtualization hosts for the home lab.
+The original installation milestone covered two Fujitsu Futro S930 thin
+clients. All three nodes (`pve1`, `pve2`, `pve3`) subsequently joined the cluster,
+as confirmed by the operator by 1 November 2026. The version and storage tables
+below preserve the original captures; current pve3 inventory and current
+versions for all nodes remain to be collected.
 
 This document records the installed software versions, storage
 layout, and commands used to verify the initial setup.
@@ -17,7 +20,11 @@ Each operational node has:
 - 64 GB SSD, reported by Linux as approximately 59.6 GiB
 - An Ethernet connection to the lab switch
 
-A third Fujitsu unit is faulty and awaiting replacement.
+At the initial milestone, a third Fujitsu unit was faulty and awaiting
+replacement. That statement is historical: pve3 was later brought into service.
+On 6 December 2026, the operator confirmed approximately 7.4 GiB usable RAM on
+pve2 after troubleshooting its earlier approximately 3.5 GiB limit. See
+[node troubleshooting](06-node-troubleshooting.md).
 
 ## Installed Software
 
@@ -46,7 +53,7 @@ The following sizes are rounded values reported by `lsblk`.
 | `pve-data` | LVM thin pool for guest storage | 17.2 GiB | 20.3 GiB |
 
 The nodes have different allocations for root, swap, and guest
-storage. These values describe the current configuration.
+storage. These values describe the configuration at the original capture.
 
 The `pve-data` sizes represent pool capacity, not measured free
 space. The `_tmeta` and `_tdata` entries shown by `lsblk` are
@@ -64,6 +71,7 @@ hostname
 ```
 
 Expected output: `pve1` on the first node and `pve2` on the second.
+`hostname` prints the machine's configured host name without changing it.
 
 ### Check the Proxmox version
 
@@ -73,6 +81,8 @@ pveversion
 
 Both nodes report Proxmox VE manager version `9.2.2` and
 running kernel `7.0.2-6-pve`.
+These are historical recorded values. `pveversion` reports the installed
+Proxmox manager version and running kernel for a fresh comparison.
 
 ### Inspect the storage layout
 
@@ -82,6 +92,8 @@ lsblk -o NAME,SIZE,TYPE,FSTYPE,MOUNTPOINTS
 
 The output confirms the installation disk, EFI partition,
 LVM storage, root filesystem, and swap allocation.
+`lsblk` lists block devices. `-o` chooses columns: device name, size, type,
+filesystem type, and mount points. This is a read-only inspection.
 
 ## Result
 

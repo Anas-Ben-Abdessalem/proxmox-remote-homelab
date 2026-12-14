@@ -23,14 +23,28 @@ decisions, troubleshooting, and practical exercises.
 | HP Pavilion laptop | Intel Core i7, 11th generation, 20 GB RAM | Administration and additional local VMs |
 | Raspberry Pi | 4 GB RAM, 128 GB microSD card | Internet gateway and Tailscale remote access |
 | Ethernet switch | Connects the wired lab devices | Lab network |
+| Linksys WRT54GL v1.1 | 4 MiB flash, 16 MiB RAM; custom OpenWrt 19.07.10 | Wired management and switch experiment |
+| TP-Link Archer C7 v5 | Purchased; vendor administration interface reached | Separate Freifunk experiment; completed flash not recorded |
+| Additional HP desktop | Reported Intel Core i5 at 2.9 GHz, 16 GB RAM | Purchased for expansion; cluster membership not established |
 
 All three Fujitsu nodes (`pve1`, `pve2`, and `pve3`) are now members
 of the cluster. The Raspberry Pi connects to eduroam over Wi-Fi and
 provides Internet access to the wired lab, plus remote access through
 Tailscale.
 
-Status updated on 1 November 2026 from the operator's confirmation.
-Configuration captures and reboot verification remain to be documented.
+Status updated on **14 December 2026** using operator confirmations and terminal
+captures. The Linksys boots the custom image and is accessible by SSH at
+`192.168.100.2`. Its image provides Ethernet and SSH; WLAN and LuCI were omitted.
+The Raspberry Pi remains the Internet gateway.
+
+Ubuntu administration and Tailscale subnet access work. pve3's USB bridge
+attachment was recovered manually, and pve2's usable RAM was restored to
+approximately 7.4 GiB. A separate Sophos exercise ran in VirtualBox on the
+Ubuntu laptop, not on the Proxmox cluster.
+
+The guides distinguish observed output, operator-reported results, configuration
+recipes, and pending checks. Historical versions and addresses are dated records,
+not fresh measurements of the whole cluster.
 
 ## Current Progress
 
@@ -43,11 +57,22 @@ Configuration captures and reboot verification remain to be documented.
 - [x] Use the Raspberry Pi as the lab's Internet gateway.
 - [x] Configure remote access through Tailscale on the Raspberry Pi.
 - [x] Add the third Fujitsu node to the cluster.
+- [x] Enable Ubuntu acceptance of the Pi's Tailscale subnet route.
+- [x] Recover pve3 connectivity by attaching its USB Ethernet adapter to vmbr0.
+- [x] Restore pve2's usable RAM to approximately 7.4 GiB.
+- [x] Reach the Sophos GUI and test client Internet access in the VirtualBox exercise.
+- [x] Back up the Linksys Backfire configuration and validate the archive listing.
+- [x] Build and validate a reduced OpenWrt 19.07.10 image for the Linksys.
+- [x] Flash the Linksys via binary-mode TFTP and verify its running release.
+- [x] Set the Linksys root password and confirm SSH access at 192.168.100.2.
 - [ ] Capture current membership and quorum output from all three nodes.
 - [ ] Verify persistent time synchronization on all nodes.
 - [ ] Record current addresses, interfaces, DNS, forwarding, and NAT configuration.
-- [ ] Record the Tailscale access method and any configured subnet routes.
+- [ ] Capture current Pi advertised routes and approval state; Ubuntu subnet-route acceptance is documented.
 - [ ] Verify DNS from each node and connectivity after a Raspberry Pi reboot.
+- [ ] Verify pve3 USB bridge attachment persists after a reboot.
+- [ ] Verify Linksys management settings persist after a reboot and test access from outside the lab.
+- [ ] Build the external router command-generator dashboard; currently a proposal.
 - [ ] Complete and document practical lab exercises.
 
 
@@ -57,6 +82,10 @@ Configuration captures and reboot verification remain to be documented.
 2. [Network topology and configuration](docs/02-network-topology.md)
 3. [Cluster creation and quorum verification](docs/03-cluster-and-quorum.md)
 4. [Raspberry Pi gateway and Tailscale remote access](docs/04-raspberry-pi-gateway-and-tailscale.md)
+5. [Linksys ImageBuilder, backup, TFTP flash and SSH configuration](docs/05-linksys-openwrt-imagebuilder.md)
+6. [pve3 USB Ethernet recovery and pve2 RAM troubleshooting](docs/06-node-troubleshooting.md)
+7. [Ubuntu SSH administration and host-key handling](docs/07-ubuntu-ssh-administration.md)
+8. [Sophos exercise, additional hardware and planned work](docs/08-lab-experiments-and-roadmap.md)
 
 ## Documentation Plan
 

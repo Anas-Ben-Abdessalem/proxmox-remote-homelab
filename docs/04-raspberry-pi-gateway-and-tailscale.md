@@ -34,16 +34,31 @@ setup attempts:
 | Area | Evidence still needed |
 |---|---|
 | eduroam | Connection manager, active profile, certificate validation settings, autoconnect behavior |
-| LAN | Pi address, prefix, interface name, and connection to the switch |
+| LAN | Pi eth0 address/prefix captured below; retain current persistent configuration and cabling evidence |
 | Proxmox nodes | Current addresses, gateway, DNS servers, and bridge ports |
 | Forwarding | Active IPv4 forwarding setting and how it is persisted |
 | NAT and firewall | Active rules, rule management tool, and persistence mechanism |
 | Tailscale | Device status and the actual access method used to reach Proxmox |
-| Subnet routing, if used | Advertised routes, approval status, and client route acceptance |
+| Subnet routing | Current Pi advertisements and approval status; Ubuntu route acceptance and successful access are documented below |
 | Startup | Wi-Fi reconnect, gateway operation, and Tailscale recovery after reboot |
 
-The historical gateway address was `192.168.100.1`; verify the Pi's
-current address before documenting it as the live gateway.
+The Pi capture during the December Linksys work confirmed eth0
+`192.168.100.1/24`, wlan0 `10.56.96.69/21`, and tailscale0
+`100.94.24.31/32`, with all three interfaces UP. The Wi-Fi address is an
+observed lease, not an instruction to assign it statically. Forwarding, NAT
+rules and eduroam certificate settings were not included in that capture.
+
+A UDP listener inspection on the Pi used:
+
+```bash
+sudo ss -lunp
+```
+
+`sudo` permits inspection of process information. `ss` lists sockets: `-l`
+selects listening sockets, `-u` UDP, `-n` numeric addresses/ports, and `-p`
+the owning processes. No DNS listener on UDP 53 or DHCP server on UDP 67
+appeared in that capture. The Pi's gateway role does not itself provide
+DHCP/DNS service; the Linksys recipe therefore uses 1.1.1.1 for DNS.
 
 Internet gateway traffic and remote access are separate paths. Successful
 Tailscale access to the Pi alone does not demonstrate direct access to
@@ -83,6 +98,25 @@ capture their active settings and persistent configuration. Do not
 publish eduroam credentials, private keys, Tailscale authentication
 keys, or other secrets.
 
+### Command explanations
+
+| Command | What it inspects |
+|---|---|
+| `hostname` | Prints the host name so output can be attributed to the right device |
+| `ip -br -4 addr` | Lists IPv4 addresses (`-4`) in compact form (`-br`) |
+| `ip -4 route` | Lists IPv4 routes, including the default gateway |
+| `cat /etc/network/interfaces` | Displays Proxmox's persistent interface and bridge configuration |
+| `cat /etc/resolv.conf` | Displays the resolver addresses currently used by the host |
+| `bridge link show` | Lists ports and their bridge membership |
+| `pvecm status` | Reports cluster state, votes and quorum |
+| `pvecm nodes` | Lists cluster membership |
+| `timedatectl status` | Reports clock, timezone and time-synchronization status |
+| `getent ahostsv4 debian.org` | Resolves a name through the system's configured IPv4 resolver path |
+| `sysctl net.ipv4.ip_forward` | Reads the kernel IPv4 forwarding switch; no value is changed |
+| `tailscale status` | Lists Tailscale peers and any route-related notices |
+| `systemctl is-enabled tailscaled` | Checks whether Tailscale is enabled to start automatically |
+| `systemctl is-active tailscaled` | Checks whether the Tailscale service is running now |
+
 
 ## Ubuntu Remote Access via Tailscale
 
@@ -107,6 +141,9 @@ sudo tailscale set --accept-routes=true
 ```
 
 This allows Ubuntu to install subnet routes advertised by authorized Tailscale peers.
+`sudo` runs the change with administrator privileges. `tailscale set` updates
+the existing client configuration, and `--accept-routes=true` enables receipt
+of subnet routes without replacing unrelated preferences.
 
 ### Verification
 
@@ -126,12 +163,24 @@ These addresses reflect the observed configuration on 20 November 2026 and may c
 
 
 
+## Linksys recovery and route acceptance — 14 December 2026
+
+Direct Ethernet recovery of the Linksys used an isolated 192.168.1.0/24 link.
+Disabling Ubuntu route acceptance was suggested temporarily while testing
+direct connectivity. The return-to-lab instructions restore acceptance with
+the command above. The operator then confirmed Linksys SSH access at
+192.168.100.2. That establishes management reachability, but it does not
+independently prove a test from outside the lab or show the laptop's final
+route-acceptance read-back.
+
+The router remains downstream of the Pi. No new public port-forwarding rule
+or replacement VPN was installed as part of this procedure.
+
 ## Remaining Verification
 
 - Record Internet and DNS checks from all three nodes.
 - Record access from an external network to the Pi and Proxmox.
-- Confirm whether remote access uses subnet routing or an SSH-based method.
+- Capture the Pi's current subnet advertisements and approvals; Ubuntu subnet-route access was confirmed in November.
 - Verify eduroam reconnects automatically after a Pi reboot.
 - Verify node Internet access and Tailscale remote access recover after that reboot.
 - Add sanitized configuration excerpts and observed test results.
-
