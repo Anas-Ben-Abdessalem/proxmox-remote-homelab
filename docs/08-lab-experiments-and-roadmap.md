@@ -161,9 +161,28 @@ The operator confirmed the change succeeded. The follow-up screenshot shows
 the same volume, `vmdata:vm-104-disk-1`, attached as `scsi0`, with Discard
 and IO thread enabled. This correction is completed and verified.
 
-The virtual CD/DVD drive remains empty in the latest capture. ISO downloads,
-installer attachment, boot order, Windows installation, AD promotion, domain
-naming, guest IP allocation and remote-management setup are not yet verified.
+The Hardware capture showed the virtual CD/DVD drive empty at that point.
+A later Options screenshot verifies the boot order, as recorded below, but
+ISO filenames and attachment are not visible in that view. ISO downloads,
+installer attachment, Windows installation, AD promotion, domain naming,
+guest IP allocation and remote-management setup are not yet verified.
+
+### Boot order — verified 26 December 2026
+
+A subsequent Options screenshot for VM 104 confirms:
+
+| Setting | Observed value |
+|---|---|
+| Boot order | ide2, scsi0 |
+| Guest OS type | Microsoft Windows 11/2022/2025 |
+| Start at boot | No |
+| QEMU Guest Agent | Default (Disabled) |
+
+The Windows installer CD/DVD device is first and the existing SCSI system
+disk is second. net0 and sata0 are absent from the active boot order. This
+verifies the boot-device selection; it does not prove that the correct ISOs
+are mounted or that the installer has booted. The next step is to start the
+VM, open Console, and verify Windows Setup appears.
 
 ### Next installation stage
 
@@ -182,6 +201,6 @@ Remaining checks for this stage:
 - Read back vmdata's physical mapping, node restriction and pool usage.
 - Verify storage availability after a scheduled reboot.
 - Capture current cluster membership and quorum.
-- Verify boot order and confirm the installer ISOs and their attachment.
+- Confirm the installer ISOs and their attachment, then verify Windows Setup boots.
 - Install Windows Server Core, then document the completed installation.
 - Verify current resources and Windows licensing before creating admin01.
