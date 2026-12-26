@@ -116,27 +116,72 @@ output is still needed for a current cluster membership and quorum record.
 
 ### Selected AD design — installation pending
 
-| Planned VM | Operating system and role | Administration |
+| VM | Intended operating system and role | Administration |
 |---|---|---|
-| dc01 | Windows Server 2025 Standard Core; AD DS and DNS | Remote PowerShell and Windows administration tools |
-| admin01 | Windows 11 Pro; RSAT management tools | RDP from Ubuntu through the existing Tailscale subnet route |
+| dc01 (VM 104 created) | Windows Server 2025 Standard Core; AD DS and DNS installation pending | Remote PowerShell and Windows administration tools planned |
+| admin01 (planned) | Windows 11 Pro; RSAT management tools | RDP from Ubuntu through the existing Tailscale subnet route |
 
-The initial proposal was two vCPUs and 4 GiB RAM per VM. Final disk sizes and
-placement remain pending: two 80 GiB disks cannot both be physically backed
-by vmdata alone. Thin provisioning does not add physical capacity. Check the
-current workloads and available VM IDs before allocation.
+The initial proposal was two vCPUs and 4 GiB RAM per VM. The dc01 Hardware
+capture below confirms that allocation and a 40 GiB disk on vmdata. A 64 GiB
+disk was proposed for admin01 so the two guest data disks would total 104 GiB;
+EFI/TPM volumes, snapshots and future growth also consume pool space. Final
+admin01 sizing and resource availability must be checked before creation.
+Thin provisioning does not add physical capacity.
 
-The next stage is to place the Windows Server 2025 and VirtIO installation
-ISOs on pve4's ISO-capable `local` storage, then record the settings and create
-dc01. ISO downloads, VM creation, Windows installation, AD promotion, domain
+A firmware OEM Windows key reported by the operator does not by itself
+establish licensing for admin01; the VM's license or evaluation entitlement
+remains pending.
+
+### dc01 hardware creation and disk correction — verified 26 December 2026
+
+The operator supplied the Hardware view for Virtual Machine 104 (`dc01`)
+on pve4, followed by a corrected Hardware screenshot. The latest capture
+confirms:
+
+| Setting | Observed value |
+|---|---|
+| VM ID / name | 104 / dc01 |
+| Memory | 4.00 GiB, balloon=0 |
+| CPU | One socket, two cores; x86-64-v2-AES |
+| BIOS | OVMF (UEFI) |
+| Machine | pc-q35-11.1 |
+| SCSI controller | VirtIO SCSI single |
+| Main disk | scsi0; vmdata:vm-104-disk-1; 40 GiB; discard=on; iothread=1 |
+| CD/DVD | ide2; none; media=cdrom |
+| Network | VirtIO, bridge vmbr0, firewall=1 |
+| EFI disk | vmdata:vm-104-disk-0; 4 MiB; pre-enrolled keys; ms-cert=2023k |
+| TPM state | vmdata:vm-104-disk-2; 4 MiB; version 2.0 |
+
+The first screenshot showed the main disk on IDE (`ide0`). The prescribed
+correction was to keep the VM stopped, select the existing 40 GiB disk, use
+Disk Action → Detach, then select the resulting Unused Disk and Edit to
+attach it as SCSI 0. Detach preserves the existing disk volume.
+
+The operator confirmed the change succeeded. The follow-up screenshot shows
+the same volume, `vmdata:vm-104-disk-1`, attached as `scsi0`, with Discard
+and IO thread enabled. This correction is completed and verified.
+
+The virtual CD/DVD drive remains empty in the latest capture. ISO downloads,
+installer attachment, boot order, Windows installation, AD promotion, domain
 naming, guest IP allocation and remote-management setup are not yet verified.
-A firmware OEM Windows key reported by the operator does not by itself establish
-licensing for admin01; the VM's license or evaluation entitlement remains pending.
+
+### Next installation stage
+
+Place the Windows Server 2025 and VirtIO installation ISOs on pve4's
+ISO-capable `local` storage. Attach Windows to the existing CD/DVD drive and
+VirtIO to an additional CD/DVD drive; confirm the Windows installer drive
+precedes scsi0 in the boot order before starting the installer.
+
+Choose Windows Server 2025 Standard Evaluation without Desktop Experience
+for Server Core. If setup cannot see the SCSI disk, load the appropriate
+64-bit Windows Server 2025 `vioscsi` driver from the VirtIO ISO. Installer
+steps remain instructions, not completed milestones.
 
 Remaining checks for this stage:
 
 - Read back vmdata's physical mapping, node restriction and pool usage.
 - Verify storage availability after a scheduled reboot.
 - Capture current cluster membership and quorum.
-- Verify host resources and CPU compatibility, select unused VM IDs and final disk sizes.
-- Confirm installer downloads, then create and document dc01 before OS installation.
+- Verify boot order and confirm the installer ISOs and their attachment.
+- Install Windows Server Core, then document the completed installation.
+- Verify current resources and Windows licensing before creating admin01.
