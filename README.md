@@ -51,10 +51,12 @@ not fresh measurements of the whole cluster.
 Terminal captures confirm Proxmox VE 9.3.1 on `pve4`. The storage preparation
 capture confirmed an active, empty `vmdata` thin pool with **108.3 GiB** available
 at that milestone. Later Hardware screenshots confirm **VM 104 (`dc01`)**
-exists with 4 GiB RAM, two vCPUs and a 40 GiB disk on vmdata. Its attachment
-was corrected from IDE to **SCSI 0**, with Discard and IO thread enabled.
-Installer attachment and Windows installation are pending; the separate
-administration VM has not yet been verified as created.
+was created with 4 GiB RAM, two vCPUs and a 40 GiB disk on vmdata. A later
+Summary screenshot verifies the RAM allocation increased to **10 GiB**, while
+the VM still has two vCPUs. Its disk attachment was corrected from IDE to
+**SCSI 0**, with Discard and IO thread enabled. Windows Server Setup reached
+the image-selection screen; completed Windows installation and the separate
+administration VM are not yet verified.
 See [pve4 storage preparation and the AD plan](docs/08-lab-experiments-and-roadmap.md#active-directory-lab-on-pve4).
 Fresh cluster membership and quorum output is still required to update the
 voting configuration beyond the earlier three-Fujitsu milestone.
@@ -81,7 +83,9 @@ voting configuration beyond the earlier three-Fujitsu milestone.
 - [x] Verify pve4 host details and an active, empty `vmdata` thin pool (108.3 GiB at preparation).
 - [x] Create and verify VM 104 (`dc01`) virtual hardware on pve4.
 - [x] Correct dc01's main disk attachment to SCSI 0 with Discard and IO thread enabled.
-- [ ] Attach the Windows Server and VirtIO installation ISOs and install Server Core.
+- [x] Boot Windows Server Setup to its image-selection screen.
+- [x] Verify dc01's RAM allocation increased to 10 GiB.
+- [ ] Verify the VirtIO driver media and complete the Server Core installation.
 - [ ] Capture current cluster membership and quorum output.
 - [ ] Verify persistent time synchronization on all nodes.
 - [ ] Record current addresses, interfaces, DNS, forwarding, and NAT configuration.
