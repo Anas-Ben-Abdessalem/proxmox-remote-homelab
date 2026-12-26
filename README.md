@@ -25,7 +25,7 @@ decisions, troubleshooting, and practical exercises.
 | Ethernet switch | Connects the wired lab devices | Lab network |
 | Linksys WRT54GL v1.1 | 4 MiB flash, 16 MiB RAM; custom OpenWrt 19.07.10 | Wired management and switch experiment |
 | TP-Link Archer C7 v5 | Purchased; vendor administration interface reached | Separate Freifunk experiment; completed flash not recorded |
-| HP workstation (`pve4`) | Reported Intel Core i5 at 2.9 GHz, 16 GB RAM; terminal shows 15 GiB usable | Proxmox VE installed; active `vmdata` thin pool for the planned AD lab |
+| HP workstation (`pve4`) | Intel Core i5-4570S at 2.9 GHz; 4 cores / 4 threads; 16 GB RAM reported, 15 GiB usable | Proxmox VE installed; active `vmdata` thin pool for the planned AD lab |
 
 All three Fujitsu nodes (`pve1`, `pve2`, and `pve3`) are now members
 of the cluster. The Raspberry Pi connects to eduroam over Wi-Fi and
@@ -56,7 +56,10 @@ Summary screenshot verifies the RAM allocation increased to **10 GiB**, while
 the VM still has two vCPUs. Its disk attachment was corrected from IDE to
 **SCSI 0**, with Discard and IO thread enabled. Windows Server Setup reached
 the image-selection screen; completed Windows installation and the separate
-administration VM are not yet verified.
+administration VM are not yet verified. A subsequent host memory capture
+shows only **277 MiB available** and **973 MiB swap used** with dc01 allocated
+10 GiB. Resource rebalancing is required; reducing dc01 to 6 GiB is the next
+recommendation, not yet a verified change.
 See [pve4 storage preparation and the AD plan](docs/08-lab-experiments-and-roadmap.md#active-directory-lab-on-pve4).
 Fresh cluster membership and quorum output is still required to update the
 voting configuration beyond the earlier three-Fujitsu milestone.
@@ -84,7 +87,8 @@ voting configuration beyond the earlier three-Fujitsu milestone.
 - [x] Create and verify VM 104 (`dc01`) virtual hardware on pve4.
 - [x] Correct dc01's main disk attachment to SCSI 0 with Discard and IO thread enabled.
 - [x] Boot Windows Server Setup to its image-selection screen.
-- [x] Verify dc01's RAM allocation increased to 10 GiB.
+- [x] Verify dc01's RAM allocation increased to 10 GiB and capture the resulting host resource state.
+- [ ] Rebalance pve4 memory and verify sufficient available RAM before further allocations.
 - [ ] Verify the VirtIO driver media and complete the Server Core installation.
 - [ ] Capture current cluster membership and quorum output.
 - [ ] Verify persistent time synchronization on all nodes.
