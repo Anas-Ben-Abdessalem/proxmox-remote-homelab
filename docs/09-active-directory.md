@@ -12,13 +12,16 @@ This guide continues the [VM and storage preparation](08-lab-experiments-and-roa
 - Windows Server Setup reached installation-target selection.
 - A later screenshot shows an Administrator command window in the installed
   Windows system at the **Send Diagnostic data to Microsoft** prompt.
+- The next SConfig screenshot confirms **Windows Server 2025 Standard Evaluation**
+  and diagnostic data set to **Required**.
 
-That first-start screen verifies that the operating-system installation
-progressed to an initial Windows session. It does not show the exact OS
-edition, installation type, activation status, final guest RAM allocation or
-a completed Active Directory installation. Those remain to be checked.
+The first-start screen verifies an initial session in installed Windows.
+The later SConfig screen identifies the edition as Windows Server 2025
+Standard Evaluation. Installation type, activation/evaluation status and
+final guest RAM allocation still require direct read-back. AD DS installation
+and domain-controller configuration remain pending.
 
-## Current screen: diagnostic data
+## Diagnostic-data selection — verified complete
 
 The two displayed choices are:
 
@@ -28,10 +31,10 @@ The two displayed choices are:
 | 2 — Required plus Optional | Also send the additional usage and diagnostic information described on screen. |
 
 Diagnostic data means information Windows sends to Microsoft about the system
-and its operation. The recommended choice for this lab is **1 — Required**.
-This recommendation is not yet a verified selection.
+and its operation. The recommended choice was **1 — Required**. The subsequent
+SConfig screenshot shows Required, verifying that selection.
 
-### Next actions and their purpose
+### Menu procedure provided and its purpose
 
 1. Press **Escape** if the window title begins with Select. This exits the
    console's text-selection mode so typed characters can reach the menu.
@@ -45,10 +48,51 @@ desktop interface. It supports command-line and remote administration.
 SConfig helps set the computer name, network configuration, updates and
 remote-management options.
 
+## Current screen: SConfig — verified 26 December 2026
+
+**SConfig** is the built-in text menu for initial Windows Server administration.
+The supplied screenshot confirms:
+
+| Item | Observed value |
+|---|---|
+| OS edition | Windows Server 2025 Standard Evaluation |
+| Computer name | Automatically generated name beginning WIN-; not yet DC01 |
+| Membership | Workgroup: WORKGROUP |
+| Remote management | Enabled |
+| Update setting | Download only |
+| Remote Desktop | Disabled |
+| Diagnostic data | Required |
+
+A **workgroup** is a grouping of standalone Windows computers without the
+central directory and authentication of an AD domain. The WORKGROUP setting
+is expected before creating the lab's first domain.
+
+Remote management enables supported administrative tools such as remote
+PowerShell and Windows administration consoles. Remote Desktop is a separate
+feature for an interactive remote session. An Enabled remote-management row
+does not by itself verify network connectivity or an SSH/RDP login.
+
+### Next action: rename the Windows computer to DC01
+
+The label dc01 in Proxmox and the computer name inside Windows are separate.
+Set the Windows computer name before configuring AD:
+
+1. In SConfig, type **2** and press **Enter** to select Computer name.
+2. Enter **DC01** and press **Enter**.
+3. When asked to restart, type **Y** and press **Enter**.
+4. Sign in again as Administrator and verify that SConfig reports DC01.
+
+This changes the Windows computer's identity; restarting applies the new
+name throughout the operating system. DC01 is the chosen label for the first
+planned domain controller. Renaming is the next instructed step, not yet
+a verified completed change.
+
+Reference: [Microsoft SConfig documentation](https://learn.microsoft.com/en-us/windows-server/administration/server-core/server-core-sconfig#set-the-computer-name).
+
 ## Pending verification and configuration
 
-- Confirm the diagnostic-data choice and next configuration screen.
-- Read back the OS edition and installation type.
+- Rename the Windows computer to DC01, restart and verify the resulting name.
+- Read back the installation type and activation/evaluation status.
 - Confirm the VM's actual current RAM allocation.
 - Verify remaining virtual-device drivers and management-agent installation.
 - Configure and test the Windows computer name, network settings and time.
