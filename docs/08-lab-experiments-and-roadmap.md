@@ -135,13 +135,13 @@ remains pending.
 ### dc01 hardware creation and disk correction — verified 26 December 2026
 
 The operator supplied the Hardware view for Virtual Machine 104 (`dc01`)
-on pve4, followed by a corrected Hardware screenshot. The latest capture
-confirms:
+on pve4, followed by a corrected Hardware screenshot. Those creation-stage
+Hardware captures confirm:
 
 | Setting | Observed value |
 |---|---|
 | VM ID / name | 104 / dc01 |
-| Memory | 4.00 GiB, balloon=0 |
+| Memory at creation | 4.00 GiB, balloon=0; later increased to 10 GiB as recorded below |
 | CPU | One socket, two cores; x86-64-v2-AES |
 | BIOS | OVMF (UEFI) |
 | Machine | pc-q35-11.1 |
@@ -163,9 +163,10 @@ and IO thread enabled. This correction is completed and verified.
 
 The Hardware capture showed the virtual CD/DVD drive empty at that point.
 A later Options screenshot verifies the boot order, as recorded below, but
-ISO filenames and attachment are not visible in that view. ISO downloads,
-installer attachment, Windows installation, AD promotion, domain naming,
-guest IP allocation and remote-management setup are not yet verified.
+ISO filenames and attachment are not visible in that view. The later installer
+launch is recorded below. Exact ISO filenames, VirtIO media attachment,
+completed Windows installation, AD promotion, domain naming, guest IP allocation
+and remote-management setup are not yet verified.
 
 ### Boot order — verified 26 December 2026
 
@@ -180,9 +181,36 @@ A subsequent Options screenshot for VM 104 confirms:
 
 The Windows installer CD/DVD device is first and the existing SCSI system
 disk is second. net0 and sata0 are absent from the active boot order. This
-verifies the boot-device selection; it does not prove that the correct ISOs
-are mounted or that the installer has booted. The next step is to start the
-VM, open Console, and verify Windows Setup appears.
+verifies the boot-device selection. That Options screenshot alone does not
+establish ISO attachment or installer launch; later evidence follows.
+
+### Installer launch and memory increase — verified 26 December 2026
+
+A supplied console screenshot shows Windows Server Setup at **Select Image**.
+This verifies that the installer launched, but the selected edition and
+completed installation are not visible.
+
+The operator requested more RAM. Six and then eight GiB were discussed as
+intermediate recommendations; no screenshot verifies those intermediate
+allocations. The latest supplied Summary screenshot for VM 104 confirms:
+
+| Item | Observed value |
+|---|---|
+| VM state | Running on pve4 at the time of capture |
+| Allocated memory | 10.00 GiB (10,240 MiB) |
+| Reported memory usage | 9.51 GiB (95.15%) |
+| Reported host memory usage | 9.51 GiB |
+| CPU allocation and usage | Two vCPUs; 3.94% at capture |
+| Boot disk size | 40.00 GiB |
+| IP/agent display | No Guest Agent configured |
+
+The reported memory and host-memory figures are the same in that screenshot.
+The creation-stage Hardware capture had balloon=0, so that Proxmox bar alone
+does not establish memory pressure inside Windows. QEMU Guest Agent status
+and balloon-driver memory reporting are separate matters. A fresh pve4
+available-memory reading, host CPU topology and other workload allocations
+remain to be checked before further resource increases or admin01 creation.
+The low instantaneous CPU reading does not show a CPU bottleneck at that moment.
 
 ### Next installation stage
 
@@ -201,6 +229,7 @@ Remaining checks for this stage:
 - Read back vmdata's physical mapping, node restriction and pool usage.
 - Verify storage availability after a scheduled reboot.
 - Capture current cluster membership and quorum.
-- Confirm the installer ISOs and their attachment, then verify Windows Setup boots.
+- Confirm exact installer ISO versions and the VirtIO media attachment.
 - Install Windows Server Core, then document the completed installation.
-- Verify current resources and Windows licensing before creating admin01.
+- Check pve4's current available RAM, CPU topology and workload allocations before any further increase or admin01 creation.
+- Verify Windows licensing before creating admin01.
