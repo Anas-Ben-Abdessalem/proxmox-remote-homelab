@@ -14,6 +14,7 @@ Status updated on 14 December 2026 from operator confirmations and captures:
 | pve1 | Ethernet to the lab switch | Proxmox node |
 | pve2 | Ethernet to the lab switch | Proxmox node |
 | pve3 | Ethernet to the lab switch | Proxmox node |
+| pve4 (later capture) | vmbr0 at 192.168.100.14/24; nic0 UP | Additional HP Proxmox host; physical bridge ports and current voting membership need verification |
 | Raspberry Pi | Ethernet to the lab switch; Wi-Fi to eduroam | Internet gateway and Tailscale remote access |
 | HP Pavilion laptop | Lab network when connected, or remote access | Administration |
 | Linksys WRT54GL | Numbered LAN port to the lab switch in the prescribed setup; WAN unused | Wired management at 192.168.100.2; custom OpenWrt 19.07.10 |
@@ -57,6 +58,7 @@ needs a fresh capture.
 | Pi wlan0 | 10.56.96.69/21, UP | Same capture; dynamic upstream address, not a fixed configuration |
 | Pi tailscale0 | 100.94.24.31/32 | Same capture; also recorded in November |
 | pve3 USB Ethernet | enx00e04c683947 | November troubleshooting; physical member of vmbr0 |
+| pve4 vmbr0 | 192.168.100.14/24, UP | Terminal capture supplied 19 December 2026; nic0 also UP; routes, DNS, physical bridge membership and persistence not captured |
 | Linksys LAN | 192.168.100.2/24 | Operator confirmed SSH access after the lab configuration procedure on 14 December |
 | Linksys gateway/DNS | 192.168.100.1 / 1.1.1.1 | Configuration recipe values; post-change read-back and Internet/DNS tests pending |
 
@@ -103,7 +105,7 @@ failures are not the current reported status.
 
 ## Remaining Documentation and Verification
 
-- Capture addresses, routes, bridge ports, and DNS on all three nodes.
+- Capture addresses, routes, bridge ports, and DNS on all current nodes, including pve4.
 - Capture the Pi's LAN and Wi-Fi addresses and routing configuration.
 - Record node-to-gateway, Internet, and DNS checks on each node.
 - Record remote access tests from outside the lab network.
