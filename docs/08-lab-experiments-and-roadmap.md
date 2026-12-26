@@ -24,7 +24,7 @@ The independent pve2 RAM repair is in [node troubleshooting](06-node-troubleshoo
 
 | Item | Confirmed progress | Still unverified |
 |---|---|---|
-| HP desktop (`pve4`) | Purchase reported 9 December; reported Intel Core i5 at 2.9 GHz and 16 GB RAM. Terminal captures confirm Proxmox VE 9.3.1, vmbr0 at 192.168.100.14/24, and active local storage including vmdata | Exact model, fresh workload/resource inventory, physical pool mapping, persistence and current cluster quorum |
+| HP desktop (`pve4`) | Purchase reported 9 December; lscpu confirms Intel Core i5-4570S, 4 cores / 4 threads at 2.9 GHz. Reported 16 GB RAM; 15 GiB usable. Proxmox VE 9.3.1 and active vmdata verified | Exact chassis model, workload inventory, physical pool mapping, persistence and current cluster quorum |
 | TP-Link Archer C7 | Purchased; hardware revision v5.0 identified; vendor admin panel reached | Final running Freifunk version and integration with this lab |
 | Existing Gigabit switch | Remains the wired lab interconnect | No additional switch purchase or changed topology established |
 
@@ -207,10 +207,42 @@ allocations. The latest supplied Summary screenshot for VM 104 confirms:
 The reported memory and host-memory figures are the same in that screenshot.
 The creation-stage Hardware capture had balloon=0, so that Proxmox bar alone
 does not establish memory pressure inside Windows. QEMU Guest Agent status
-and balloon-driver memory reporting are separate matters. A fresh pve4
-available-memory reading, host CPU topology and other workload allocations
-remain to be checked before further resource increases or admin01 creation.
+and balloon-driver memory reporting are separate matters. The subsequent
+host CPU and available-memory readings are recorded below; the other workload
+allocations still need to be identified before admin01 creation.
 The low instantaneous CPU reading does not show a CPU bottleneck at that moment.
+
+### Host CPU and memory pressure — verified 26 December 2026
+
+The operator supplied lscpu and free -h output from root@pve4:
+
+| Item | Observed value |
+|---|---|
+| CPU model | Intel Core i5-4570S at 2.90 GHz |
+| CPU topology | 1 socket, 4 cores per socket, 1 thread per core; 4 logical CPUs |
+| CPU maximum frequency | 3600 MHz reported by lscpu |
+| Virtualization | VT-x |
+| Host RAM | 15 GiB total, 15 GiB used, 232 MiB free, 389 MiB buff/cache |
+| Host available memory | 277 MiB |
+| Swap | 8.0 GiB total, 973 MiB used, 7.0 GiB free |
+
+These host measurements establish very little RAM headroom with dc01's last
+verified 10 GiB allocation. Used swap alone does not establish a current
+swapping rate, but the available-memory figure supports reducing allocations.
+The earlier VM memory bar was insufficient to diagnose Windows memory pressure;
+this separate host reading identifies pressure on pve4.
+
+Keep dc01 at two vCPUs for now: its last supplied instantaneous CPU usage was
+3.94%, while all guests share the host's four physical cores. The recommended
+next change is to reduce dc01 to 6 GiB (6144 MiB), then check host memory again.
+This reduction has not yet been verified. Reassess the guest's requirements
+after installation and driver setup before reserving RAM for admin01.
+
+Use a normal shutdown when Windows is installed. If setup is actively copying
+or installing files, avoid forcing a power-off mid-installation; wait for a
+safe point. Stopping at the earlier image-selection screen only restarts that
+installer session. Do not start another substantial guest until host memory
+headroom and the existing workload inventory have been reviewed.
 
 ### Next installation stage
 
@@ -231,5 +263,6 @@ Remaining checks for this stage:
 - Capture current cluster membership and quorum.
 - Confirm exact installer ISO versions and the VirtIO media attachment.
 - Install Windows Server Core, then document the completed installation.
-- Check pve4's current available RAM, CPU topology and workload allocations before any further increase or admin01 creation.
+- Reduce dc01's RAM allocation from 10 GiB to 6 GiB as proposed, then verify the actual configuration and fresh host available memory.
+- Inventory pve4's other workload allocations and reassess capacity before admin01 creation.
 - Verify Windows licensing before creating admin01.
