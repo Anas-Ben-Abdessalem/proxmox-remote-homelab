@@ -244,6 +244,28 @@ safe point. Stopping at the earlier image-selection screen only restarts that
 installer session. Do not start another substantial guest until host memory
 headroom and the existing workload inventory have been reviewed.
 
+### Follow-up host memory reading — verified 26 December 2026
+
+The operator supplied a new free -h capture from root@pve4 after the proposed
+resource correction:
+
+| Item | Observed value |
+|---|---|
+| Total RAM | 15 GiB |
+| Used RAM | 11 GiB |
+| Free RAM | 3.3 GiB |
+| Shared RAM | 61 MiB |
+| Buff/cache | 1.0 GiB |
+| Available RAM | 4.0 GiB |
+| Swap | 8.0 GiB total; 144 MiB used; 7.9 GiB free |
+
+Host available memory improved from 277 MiB to 4.0 GiB, and swap use declined
+from 973 MiB to 144 MiB. This confirms improved host headroom at the time of
+capture. It does not independently show dc01's final configured memory or
+which guests were running, so the proposed 6 GiB setting is not marked as
+verified. Return to the VM console to establish the current Windows Setup
+stage, and check capacity again before starting the administration VM.
+
 ### Next installation stage
 
 Place the Windows Server 2025 and VirtIO installation ISOs on pve4's
@@ -263,6 +285,6 @@ Remaining checks for this stage:
 - Capture current cluster membership and quorum.
 - Confirm exact installer ISO versions and the VirtIO media attachment.
 - Install Windows Server Core, then document the completed installation.
-- Reduce dc01's RAM allocation from 10 GiB to 6 GiB as proposed, then verify the actual configuration and fresh host available memory.
+- Read back dc01's final RAM allocation (6 GiB proposed); improved host available memory has been captured.
 - Inventory pve4's other workload allocations and reassess capacity before admin01 creation.
 - Verify Windows licensing before creating admin01.
