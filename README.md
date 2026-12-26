@@ -48,10 +48,13 @@ not fresh measurements of the whole cluster.
 
 ### pve4 update — documented 26 December 2026
 
-Terminal captures confirm Proxmox VE 9.3.1 on `pve4`. The latest supplied
-storage capture confirms `vmdata` is active and empty, with approximately
-**108.3 GiB** available. The planned
-Active Directory and administration VMs have not yet been verified as created.
+Terminal captures confirm Proxmox VE 9.3.1 on `pve4`. The storage preparation
+capture confirmed an active, empty `vmdata` thin pool with **108.3 GiB** available
+at that milestone. Later Hardware screenshots confirm **VM 104 (`dc01`)**
+exists with 4 GiB RAM, two vCPUs and a 40 GiB disk on vmdata. Its attachment
+was corrected from IDE to **SCSI 0**, with Discard and IO thread enabled.
+Installer attachment and Windows installation are pending; the separate
+administration VM has not yet been verified as created.
 See [pve4 storage preparation and the AD plan](docs/08-lab-experiments-and-roadmap.md#active-directory-lab-on-pve4).
 Fresh cluster membership and quorum output is still required to update the
 voting configuration beyond the earlier three-Fujitsu milestone.
@@ -75,7 +78,10 @@ voting configuration beyond the earlier three-Fujitsu milestone.
 - [x] Build and validate a reduced OpenWrt 19.07.10 image for the Linksys.
 - [x] Flash the Linksys via binary-mode TFTP and verify its running release.
 - [x] Set the Linksys root password and confirm SSH access at 192.168.100.2.
-- [x] Verify pve4 host details and an active, empty `vmdata` thin pool (108.3 GiB).
+- [x] Verify pve4 host details and an active, empty `vmdata` thin pool (108.3 GiB at preparation).
+- [x] Create and verify VM 104 (`dc01`) virtual hardware on pve4.
+- [x] Correct dc01's main disk attachment to SCSI 0 with Discard and IO thread enabled.
+- [ ] Attach the Windows Server and VirtIO installation ISOs and install Server Core.
 - [ ] Capture current cluster membership and quorum output.
 - [ ] Verify persistent time synchronization on all nodes.
 - [ ] Record current addresses, interfaces, DNS, forwarding, and NAT configuration.
