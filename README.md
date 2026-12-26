@@ -25,7 +25,7 @@ decisions, troubleshooting, and practical exercises.
 | Ethernet switch | Connects the wired lab devices | Lab network |
 | Linksys WRT54GL v1.1 | 4 MiB flash, 16 MiB RAM; custom OpenWrt 19.07.10 | Wired management and switch experiment |
 | TP-Link Archer C7 v5 | Purchased; vendor administration interface reached | Separate Freifunk experiment; completed flash not recorded |
-| Additional HP desktop | Reported Intel Core i5 at 2.9 GHz, 16 GB RAM | Purchased for expansion; cluster membership not established |
+| HP workstation (`pve4`) | Reported Intel Core i5 at 2.9 GHz, 16 GB RAM; terminal shows 15 GiB usable | Proxmox VE installed; active `vmdata` thin pool for the planned AD lab |
 
 All three Fujitsu nodes (`pve1`, `pve2`, and `pve3`) are now members
 of the cluster. The Raspberry Pi connects to eduroam over Wi-Fi and
@@ -46,6 +46,16 @@ The guides distinguish observed output, operator-reported results, configuration
 recipes, and pending checks. Historical versions and addresses are dated records,
 not fresh measurements of the whole cluster.
 
+### pve4 update — documented 26 December 2026
+
+Terminal captures confirm Proxmox VE 9.3.1 on `pve4`. The latest supplied
+storage capture confirms `vmdata` is active and empty, with approximately
+**108.3 GiB** available. The planned
+Active Directory and administration VMs have not yet been verified as created.
+See [pve4 storage preparation and the AD plan](docs/08-lab-experiments-and-roadmap.md#active-directory-lab-on-pve4).
+Fresh cluster membership and quorum output is still required to update the
+voting configuration beyond the earlier three-Fujitsu milestone.
+
 ## Current Progress
 
 - [x] Prepare the available Fujitsu hardware.
@@ -65,7 +75,8 @@ not fresh measurements of the whole cluster.
 - [x] Build and validate a reduced OpenWrt 19.07.10 image for the Linksys.
 - [x] Flash the Linksys via binary-mode TFTP and verify its running release.
 - [x] Set the Linksys root password and confirm SSH access at 192.168.100.2.
-- [ ] Capture current membership and quorum output from all three nodes.
+- [x] Verify pve4 host details and an active, empty `vmdata` thin pool (108.3 GiB).
+- [ ] Capture current cluster membership and quorum output.
 - [ ] Verify persistent time synchronization on all nodes.
 - [ ] Record current addresses, interfaces, DNS, forwarding, and NAT configuration.
 - [ ] Capture current Pi advertised routes and approval state; Ubuntu subnet-route acceptance is documented.
