@@ -56,10 +56,11 @@ Summary screenshot verifies the RAM allocation increased to **10 GiB**, while
 the VM still has two vCPUs. Its disk attachment was corrected from IDE to
 **SCSI 0**, with Discard and IO thread enabled. Windows Server Setup reached
 the image-selection screen; completed Windows installation and the separate
-administration VM are not yet verified. A subsequent host memory capture
-shows only **277 MiB available** and **973 MiB swap used** with dc01 allocated
-10 GiB. Resource rebalancing is required; reducing dc01 to 6 GiB is the next
-recommendation, not yet a verified change.
+administration VM are not yet verified. A host capture after the 10 GiB
+allocation showed only **277 MiB available** and **973 MiB swap used**.
+A later host reading improves to **4.0 GiB available** and **144 MiB swap used**.
+Reducing dc01 to 6 GiB was recommended; the final guest memory configuration
+still needs direct read-back.
 See [pve4 storage preparation and the AD plan](docs/08-lab-experiments-and-roadmap.md#active-directory-lab-on-pve4).
 Fresh cluster membership and quorum output is still required to update the
 voting configuration beyond the earlier three-Fujitsu milestone.
@@ -88,7 +89,8 @@ voting configuration beyond the earlier three-Fujitsu milestone.
 - [x] Correct dc01's main disk attachment to SCSI 0 with Discard and IO thread enabled.
 - [x] Boot Windows Server Setup to its image-selection screen.
 - [x] Verify dc01's RAM allocation increased to 10 GiB and capture the resulting host resource state.
-- [ ] Rebalance pve4 memory and verify sufficient available RAM before further allocations.
+- [x] Verify improved pve4 memory headroom: 4.0 GiB available, 144 MiB swap used.
+- [ ] Read back dc01's final memory setting and review capacity before further guest allocations.
 - [ ] Verify the VirtIO driver media and complete the Server Core installation.
 - [ ] Capture current cluster membership and quorum output.
 - [ ] Verify persistent time synchronization on all nodes.
